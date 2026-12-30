@@ -1,0 +1,8 @@
+onlyBuiltDependencies:
+  - '@logicflow/core'
+  - '@parcel/watcher'
+  - 'es5-ext'
+allowBuilds:
+  '@logicflow/core': true
+  '@parcel/watcher': true
+  es5-ext: true

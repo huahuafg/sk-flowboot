@@ -1,0 +1,145 @@
+SK-FlowBoot (枢流快速开发平台)
+Copyright 2026-present SK Open Source Organization
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/),
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+--------------------------------------------------------------------------------
+Upstream projects this product is derived from
+--------------------------------------------------------------------------------
+
+1. youlai-boot
+   Copyright 2017-present 有来开源组织 (youlaiorg) / Hao Xianrui (郝先瑞)
+   https://gitee.com/youlaiorg/youlai-boot
+   https://github.com/youlaitech/youlai-boot
+   License: Apache License 2.0
+
+   This product is a modified derivative of youlai-boot. Main changes:
+     - Base package renamed from `com.youlai.boot` to `com.sk.boot`.
+     - Upgraded to Spring Boot 4.0.10 / Spring Security (Spring Boot 4 line)
+       and MyBatis-Plus `spring-boot4-starter`.
+     - Added the `flowengine` module: a facade over Dromara Warm-Flow
+       (start / approve / reject / transfer / delegate / add-sign / cc /
+       timeout auto-approve), plus a form-and-field permission model.
+     - Added the `trail` module: an append-only SHA-256 hash chain for
+       tamper-evident audit records (`flw_audit_operation`).
+     - Added tables that do not exist upstream (the upstream schema only
+       ships `sys_*` and `gen_*`): `flw_audit_operation`, `flw_carbon_copy`,
+       `flw_field_permission`, `workflow_form`, `workflow_form_field`,
+       `flow_code_seq`, `biz_leave_request`, and the seven Warm-Flow
+       engine tables.
+     - Removed xxl-job scheduling integration (GPLv3) in favour of
+       Spring `@Scheduled`; removed the upstream `youlai-admin.sql` seed
+       script in favour of `sql/init.sql`.
+     - Added the demo business `LeaveRequest*` (请假审批) as the reference
+       integration for the `flowengine` facade.
+
+   Attribution retention: 146 of the 350 Java sources under `com.sk.boot`
+   still carry the upstream javadoc tags (`@author Ray.Hao`, `@since x.y.z`).
+
+2. vue3-element-admin  (source of the `ui/` frontend project)
+   Copyright (c) 2021-present 有来开源组织 (youlaiorg)
+   https://gitee.com/youlaiorg/vue3-element-admin
+   License: MIT (text and full notice preserved in ui/LICENSE)
+
+3. vue-element-admin  (upstream of vue3-element-admin)
+   Copyright (c) 2017-present PanJiaChen
+   https://github.com/PanJiaChen/vue-element-admin
+   License: MIT (notice preserved in ui/LICENSE)
+
+--------------------------------------------------------------------------------
+Third-party source vendored into this repository
+--------------------------------------------------------------------------------
+
+A. Dromara Warm-Flow 1.8.9, forked into this project
+   Copyright 2024-2025 Warm-Flow (290631660@qq.com)
+   https://gitee.com/dromara/warm-flow
+   License: Apache License 2.0
+
+   The engine is not consumed as a Maven artifact. The complete
+   `warm-flow-core` and `warm-flow-mybatis-plus-core` sources (146 classes),
+   together with the Spring Boot assembly layer (`warm-flow-plugin-modes-sb`,
+   the `FlowAutoConfig` entry point of `warm-flow-mybatis-plus-sb-starter`,
+   and `warm-flow-plugin-json-jackson3`; 14 classes in total) are forked into
+   `src/main/java/org/dromara/warm/**` of this project against upstream
+   baseline 1.8.9. All of these files keep their original Apache-2.0 per-file
+   license headers.
+
+   The Spring auto-configuration and SPI registration resources taken from
+   the upstream artifacts now live under
+   `src/main/resources/META-INF/spring/` and
+   `src/main/resources/META-INF/services/`, and the upstream mapper resource
+   descriptors under `src/main/resources/warm/flow/`.
+
+   Deliberately not forked: the alternative JSON adapters of
+   `warm-flow-plugin-json-v1` (FastJSON, Gson, Jackson 2, Snack, Snack4).
+   This build registers the Jackson 3 adapter only.
+
+   Known modifications relative to upstream 1.8.9 include, without being
+   limited to: compatibility with Spring Boot 4 / MyBatis-Plus 3.5.15,
+   the `cooperate` three-state matching in `TaskServiceImpl`, and adapter
+   wiring for the `flowengine` facade.
+
+B. Warm-Flow Vue designer (`warm-flow-vue-designer`)
+   Copyright 2024-2025 Warm-Flow (290631660@qq.com)
+   https://gitee.com/dromara/warm-flow (directory `warm-flow-vue-designer`)
+   License: Apache License 2.0
+
+   Vendored under `ui/src/views/workflow/designer/**`.
+
+--------------------------------------------------------------------------------
+Additional third-party dependencies
+--------------------------------------------------------------------------------
+
+The backend and frontend additionally link against third-party libraries,
+including but not limited to Spring Boot / Spring Security (Apache-2.0),
+MyBatis-Plus (Apache-2.0), Druid (Apache-2.0), Lombok (MIT),
+MapStruct (Apache-2.0), Apache Velocity (Apache-2.0), Redisson (Apache-2.0),
+Knife4j / springdoc (Apache-2.0), FastExcel (Apache-2.0),
+weixin-java-miniapp (Apache-2.0), MinIO Java SDK (Apache-2.0),
+Aliyun OSS / SMS SDKs (Apache-2.0), Element Plus (MIT), Vue 3 (MIT).
+
+Two of them are not Apache/MIT and are called out here explicitly:
+
+  - Hutool (`cn.hutool:hutool-all` 5.8.48) is licensed under the
+    Mulan Permissive Software License, Version 2 (MulanPSL-2.0), as declared
+    by its parent POM (`cn.hutool:hutool-parent`). MulanPSL-2.0 is permissive
+    rather than copyleft: it permits use, modification, commercial use and
+    sublicensing, subject to retaining the upstream copyright, license and
+    disclaimer notices in redistributed copies. The library's own NOTICE and
+    license text must accompany binary distributions of this product; see
+    the license file inside the artifact as delivered from Maven Central.
+
+  - ip2region (`org.lionsoul:ip2region` 2.7.0) is licensed under
+    Apache License 2.0, as declared by its POM. Its Apache-2.0 terms apply to
+    that component as delivered; this NOTICE does not relicense it.
+
+Their license terms apply to those components as delivered through the
+public package registries (Maven Central / npm); the license and notice
+files shipped inside those artifacts remain in force and must be preserved
+as delivered. This NOTICE does not relicense them, and it is not a
+dependency inventory: it names direct dependencies only, so anything pulled
+in transitively remains governed by its own terms.
+
+--------------------------------------------------------------------------------
+Note on MinIO and MySQL driver distribution
+--------------------------------------------------------------------------------
+
+The MinIO Java client SDK bundled here is Apache-2.0. The MinIO *server*
+referenced by `docker/minio` is licensed under the GNU AGPLv3, which is a
+separate work and is not relicensed by this project; deployers are
+responsible for meeting its terms when distributing or offering it.
+
+The MySQL Connector/J driver is licensed under the GNU GPLv2 with the FOSS
+Exception. Recipients obtaining this product under a commercial agreement
+should confirm their own use of the driver falls within that exception,
+or substitute an alternative driver.
+
+--------------------------------------------------------------------------------
+Disclaimer
+--------------------------------------------------------------------------------
+
+This product is provided "AS IS", without warranty of any kind. See the
+Apache License 2.0 in LICENSE for the specific language governing
+permissions and limitations.

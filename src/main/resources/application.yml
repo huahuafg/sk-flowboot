@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: sk-flowboot
+  profiles:
+    active: dev
+  config:
+    # 引入代码生成模块的配置（数据源、表前缀等），由 codegen.yml 提供
+    import: classpath:codegen.yml
+  servlet:
+    multipart:
+      # 单文件大小上限，取自 file-storage.upload.max-file-size（单一来源）
+      max-file-size: ${file-storage.upload.max-file-size:50MB}
+      max-request-size: ${file-storage.upload.max-file-size:50MB}
+
+# Warm-Flow 工作流引擎配置（com.sk.boot.flowengine 封装）
+warm-flow:
+  # 关闭 warm-flow 启动时的 ASCII 横幅打印（对外封装为流程引擎，不再展示上游 Banner）
+  banner: false
+  # 办理人权限处理器（将 role: / dept: 转换为实际用户 ID，并提供当前用户权限标识）
+  permission-handler-path: com.sk.boot.flowengine.handler.FlowPermissionHandler
+  # 全局监听器实现类全限定名（任务分配时注入按钮权限 / 抄送逻辑）
+  global-listener-path: com.sk.boot.flowengine.listener.FlowGlobalListener
+
+# ====================================================================
+# 权限标识（permissionFlag）说明
+# 流程定义节点配置 permissionFlag，告诉引擎"该节点由谁审批"：
+#
+#   user:{id}  指定用户            例 user:1 → 用户 ID 为 1 的指定人员
+#   role:{id}  指定角色下所有用户   例 role:5 → 行政专员角色下所有人
+#   dept:{id}  指定部门下所有用户   例 dept:2 → 人力资源部所有人
+#                                    dept:3 → 财务部所有人
+#
+# 多个标识用半角逗号分隔，如 "dept:2,role:5" 表示两个范围都参与审批。
+# 会签/票签/或签由节点 nodeRatio 控制（100=会签, 50=票签, 0=或签）。
+# ====================================================================
+
+# 流程引擎自定义配置
+flow:
+  timeout-scan:
+    # 超时自动审批扫描周期（默认每 5 分钟），节点需配置 autoApproval 扩展属性才生效
+    cron: "0 0/5 * * * ?"

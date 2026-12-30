@@ -1,0 +1,214 @@
+package ${packageName}.flowengine.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import ${packageName}.flowengine.mapper.${entityName}Mapper;
+import ${packageName}.flowengine.model.dto.FlowStartDTO;
+import ${packageName}.flowengine.model.entity.${entityName};
+import ${packageName}.framework.security.util.SecurityUtils;
+import ${packageName}.system.model.entity.Dept;
+import ${packageName}.system.model.entity.SysUser;
+import ${packageName}.system.service.DeptService;
+import ${packageName}.system.service.UserService;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.warm.flow.core.entity.Instance;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+/**
+ * ${businessName}业务服务（流程引擎集成）
+ *
+ * <p>继承 {@link AbstractBizFlowService} 复用 7 个审批动作 + 状态同步逻辑，
+ * 只需实现 6 个抽象方法 + 业务专属的 saveDraft / startFlow / 查询方法。
+ *
+ * @author ${author}
+ * @since ${date}
+ */
+@Slf4j
+@Service
+public class ${entityName}Service extends AbstractBizFlowService<${entityName}> {
+
+    private final ${entityName}Mapper ${entityLowerCamel}Mapper;
+    private final FlowEngineService flowEngineService;
+
+    /** 构造注入：完整依赖（启用流程编码解析 + SSE 通知 + 用户显示名解析）*/
+    public ${entityName}Service(${entityName}Mapper ${entityLowerCamel}Mapper,
+                               FlowTaskFacade flowTaskFacade,
+                               FlowEngineService flowEngineService,
+                               FlowBizSyncService flowBizSyncService,
+                               UserService userService,
+                               DeptService deptService,
+                               com.sk.boot.support.sse.SseService sseService) {
+        super(flowTaskFacade, flowBizSyncService, sseService, userService, deptService);
+        this.${entityLowerCamel}Mapper = ${entityLowerCamel}Mapper;
+        this.flowEngineService = flowEngineService;
+    }
+
+    @Override
+    protected String buildBusinessLabel(Long bizId) {
+        return "${businessName} #" + bizId;
+    }
+
+    /* ==================== 实现 AbstractBizFlowService 的抽象方法 ==================== */
+
+    @Override
+    protected ${entityName} getBizByFlowInstanceId(Long flowInstanceId) {
+        ${entityName} biz = ${entityLowerCamel}Mapper.selectOne(new LambdaQueryWrapper<${entityName}>()
+                .eq(${entityName}::getFlowInstanceId, flowInstanceId)
+                .last("LIMIT 1"));
+        backfillApplicantName(biz);
+        return biz;
+    }
+
+    @Override
+    protected ${entityName} getBizById(Long bizId) {
+        ${entityName} biz = ${entityLowerCamel}Mapper.selectById(bizId);
+        backfillApplicantName(biz);
+        return biz;
+    }
+
+    @Override
+    protected Long extractFlowInstanceId(${entityName} biz) {
+        return biz == null ? null : biz.getFlowInstanceId();
+    }
+
+    @Override
+    protected void updateBizStatus(Long bizId, int status, String message) {
+        ${entityName} biz = ${entityLowerCamel}Mapper.selectById(bizId);
+        if (biz != null) {
+            biz.setStatus(status);
+            biz.setResultMessage(message);
+            ${entityLowerCamel}Mapper.updateById(biz);
+            log.info("[${flowCode}] 更新状态 ${entityLowerCamel}Id={} → status={}, message={}", bizId, status, message);
+        }
+    }
+
+    @Override
+    protected String getFlowCode() {
+        return "${flowCode}";
+    }
+
+    @Override
+    protected String getBizMainTable() {
+        return "${tableName}";
+    }
+
+    /* ==================== 业务专属：保存草稿 / 发起流程 / 查询 ==================== */
+
+    /** 填充申请人信息：applicantName 存纯姓名，部门信息单独存 deptId/deptName */
+    private void fillApplicantInfo(${entityName} request) {
+        try {
+            String username = SecurityUtils.getUsername();
+            request.setApplicant(username);
+            String name = username;
+            Long userId = SecurityUtils.getUserId();
+            if (userId != null) {
+                SysUser user = userService.getById(userId);
+                if (user != null) {
+                    name = StringUtils.hasText(user.getNickname()) ? user.getNickname() : user.getUsername();
+                    fillDeptInfo(request, user);
+                }
+            }
+            request.setApplicantName(name);
+        } catch (Exception e) {
+            log.warn("填充申请人信息失败", e);
+            request.setApplicantName(request.getApplicant());
+        }
+    }
+
+    /** 按用户填充部门ID/部门名称 */
+    private void fillDeptInfo(${entityName} request, SysUser user) {
+        if (user.getDeptId() == null) return;
+        request.setDeptId(user.getDeptId());
+        Dept dept = deptService.getById(user.getDeptId());
+        if (dept != null && StringUtils.hasText(dept.getName())) {
+            request.setDeptName(dept.getName());
+        }
+    }
+
+    /** 保存草稿 */
+    public ${entityName} saveDraft(${entityName} request) {
+        request.setStatus(STATUS_DRAFT);
+        fillApplicantInfo(request);
+        ${entityLowerCamel}Mapper.insert(request);
+        log.info("[${flowCode}] 保存草稿 id={} applicant={}", request.getId(), request.getApplicant());
+        return request;
+    }
+
+    /** 发起流程：保存业务单据后，按业务主表绑定的流程编码发起 */
+    @Transactional(rollbackFor = Exception.class)
+    public ${entityName} startFlow(${entityName} request) {
+        if (request.getId() != null) {
+            ${entityName} exist = ${entityLowerCamel}Mapper.selectById(request.getId());
+            if (exist != null) {
+#foreach($fieldConfig in ${fieldConfigs})
+    #if($fieldConfig.isShowInForm && !$fieldConfig.fieldName.equals("id") && !$fieldConfig.fieldName.equals("createTime") && !$fieldConfig.fieldName.equals("updateTime") && !$fieldConfig.fieldName.equals("flowInstanceId") && !$fieldConfig.fieldName.equals("applicant") && !$fieldConfig.fieldName.equals("applicantName") && !$fieldConfig.fieldName.equals("deptId") && !$fieldConfig.fieldName.equals("deptName") && !$fieldConfig.fieldName.equals("status") && !$fieldConfig.fieldName.equals("resultMessage") && !$fieldConfig.fieldName.equals("createBy") && !$fieldConfig.fieldName.equals("updateBy") && !$fieldConfig.fieldName.equals("isDeleted"))
+        #set ($cap = "${fieldConfig.fieldName.substring(0,1).toUpperCase()}${fieldConfig.fieldName.substring(1)}")
+                if (request.get$cap() != null) exist.set$cap(request.get$cap());
+    #end
+#end
+                ${entityLowerCamel}Mapper.updateById(exist);
+                request.setApplicant(exist.getApplicant());
+                request.setApplicantName(exist.getApplicantName());
+                request.setDeptId(exist.getDeptId());
+                request.setDeptName(exist.getDeptName());
+            }
+        } else {
+            request.setStatus(STATUS_DRAFT);
+            fillApplicantInfo(request);
+            ${entityLowerCamel}Mapper.insert(request);
+        }
+
+        FlowStartDTO startDTO = new FlowStartDTO();
+        startDTO.setFlowCode(resolveFlowCode());
+        startDTO.setBusinessId(String.valueOf(request.getId()));
+        startDTO.setHandler(String.valueOf(SecurityUtils.getUserId()));
+        // 注：不得设置 startDTO.nextHandler —— 各节点处理人统一由办理人配置(permissionFlag)决定。
+
+        Instance instance = flowEngineService.startFlow(startDTO);
+
+        request.setFlowInstanceId(instance.getId());
+        request.setStatus(STATUS_APPROVING);
+        ${entityLowerCamel}Mapper.updateById(request);
+
+        log.info("[${flowCode}] 发起流程 ${entityLowerCamel}Id={} instanceId={}", request.getId(), instance.getId());
+        return request;
+    }
+
+    /** 分页查询我的${businessName}，并回填 applicantName（老数据兼容） */
+    public Page<${entityName}> pageMyList(int pageNum, int pageSize) {
+        String username = SecurityUtils.getUsername();
+        Page<${entityName}> page = ${entityLowerCamel}Mapper.selectPage(new Page<>(pageNum, pageSize),
+                new LambdaQueryWrapper<${entityName}>()
+                        .eq(${entityName}::getApplicant, username)
+                        .orderByDesc(${entityName}::getCreateTime));
+        if (page.getRecords() != null) {
+            page.getRecords().forEach(this::backfillApplicantName);
+        }
+        return page;
+    }
+
+    /** 回填申请人信息（老数据兼容） */
+    private void backfillApplicantName(${entityName} request) {
+        if (request == null) return;
+        boolean needName = !StringUtils.hasText(request.getApplicantName());
+        boolean needDept = !StringUtils.hasText(request.getDeptName());
+        boolean legacyFormat = !needName && request.getApplicantName().contains("-");
+        if ((!needName && !needDept && !legacyFormat) || !StringUtils.hasText(request.getApplicant())) return;
+        try {
+            SysUser user = userService.lambdaQuery()
+                    .eq(SysUser::getUsername, request.getApplicant())
+                    .one();
+            if (user == null) return;
+            if (needName || legacyFormat) {
+                request.setApplicantName(StringUtils.hasText(user.getNickname()) ? user.getNickname() : user.getUsername());
+            }
+            if (needDept || legacyFormat) {
+                fillDeptInfo(request, user);
+            }
+        } catch (Exception e) {
+            log.warn("[backfillApplicantName] 回填失败: id={}, applicant={}", request.getId(), request.getApplicant(), e);
+        }
+    }
+}

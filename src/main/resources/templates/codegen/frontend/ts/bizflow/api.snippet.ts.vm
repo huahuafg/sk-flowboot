@@ -1,0 +1,66 @@
+/**
+ * ${businessName}业务接口片段
+ *
+ * 【使用方法】复制以下函数到 ui/src/api/workflow/index.ts，然后删除前导注释行。
+ * 不要直接运行 —— 该片段需要追加到共享 API 文件中。
+ */
+
+/** 发起${businessName}流程 */
+export function start${entityName}Flow(data: any): AxiosPromise {
+  return request({ url: "/api/v1/${entityKebab}/start", method: "post", data });
+}
+
+/** 保存${businessName}草稿 */
+export function save${entityName}Draft(data: any): AxiosPromise {
+  return request({ url: "/api/v1/${entityKebab}/draft", method: "post", data });
+}
+
+/** 查询${businessName}详情 */
+export function get${entityName}Detail(id: number | string): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/${id}`, method: "get" });
+}
+
+/** 根据流程实例ID查询${businessName} */
+export function get${entityName}ByInstanceId(instanceId: number | string): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/instance/${instanceId}`, method: "get" });
+}
+
+/** 我的${businessName}列表 */
+export function listMy${entityName}s(pageNum = 1, pageSize = 10): AxiosPromise {
+  return request({ url: "/api/v1/${entityKebab}/my-list", method: "get", params: { pageNum, pageSize } });
+}
+
+/** ${businessName}专用：审批(通过/驳回) - 自动同步单据状态 */
+export function approve${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/approve/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：驳回至指定节点 - 自动同步单据状态 */
+export function revoke${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/revoke/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：终止流程 - 自动同步单据状态 */
+export function terminate${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/terminate/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：转办 */
+export function transfer${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/transfer/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：委派 */
+export function delegate${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/delegate/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：加签 */
+export function addSign${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/add-sign/${${entityLowerCamel}Id}`, method: "post", data });
+}
+
+/** ${businessName}专用：减签 */
+export function reduction${entityName}(${entityLowerCamel}Id: number | string, data: any): AxiosPromise {
+  return request({ url: `/api/v1/${entityKebab}/reduction/${${entityLowerCamel}Id}`, method: "post", data });
+}

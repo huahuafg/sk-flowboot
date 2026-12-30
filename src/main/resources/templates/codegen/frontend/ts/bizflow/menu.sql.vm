@@ -1,0 +1,13 @@
+-- ${businessName}业务菜单 SQL 片段
+-- 【使用方法】将 {pid_workflow} 替换为「工作流」菜单的真实 id，{new_menu_id} 替换为插入后返回的菜单 id，
+-- 然后在 DBA 或数据库客户端中执行。
+
+-- 1) 菜单（component 指向流程业务列表页，走动态路由）
+INSERT INTO sys_menu (menu_name, parent_id, path, component, perms, menu_type, visible, status, sort) VALUES
+ ('${businessName}申请', {pid_workflow}, '${entityKebab}', 'workflow/${entityKebab}/index', 'workflow:${entityKebab}:list', 'C', 0, 0, 6);
+
+-- 2) 角色权限分配（默认授权给普通用户角色，按需调整 role_id）
+INSERT INTO sys_role_menu (role_id, menu_id) VALUES (2, {new_menu_id}), (4, {new_menu_id});
+
+-- 3) 说明：还需在 flow_definition 的 ext 字段（开始节点办理人设置）配置发起权限 permissionFlag，
+--    并在流程设计器「绑定表单」中将主表配置为 ${bizMainTable}，流程发起/状态同步才会生效。

@@ -1,0 +1,15 @@
+package ${packageName}.flowengine.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import ${packageName}.flowengine.model.entity.${entityName};
+import org.apache.ibatis.annotations.Mapper;
+
+/**
+ * ${businessName}Mapper
+ *
+ * @author ${author}
+ * @since ${date}
+ */
+@Mapper
+public interface ${entityName}Mapper extends BaseMapper<${entityName}> {
+}

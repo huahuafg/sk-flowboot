@@ -1,0 +1,31 @@
+/**
+ * ${businessName}业务审批注册片段
+ *
+ * 【使用方法】
+ * 1. 在 api/workflow/index.ts 中追加 approve${entityName}/revoke${entityName}/... 7 个函数
+ *    （见 api 片段）；并在文件顶部加入下列 import。
+ * 2. 复制 import 与注册项到 ui/src/views/workflow/detail/bizApprovalRegistry.ts，
+ *    然后删除前导注释行。
+ */
+
+import {
+  approve${entityName},
+  revoke${entityName},
+  terminate${entityName},
+  transfer${entityName},
+  delegate${entityName},
+  addSign${entityName},
+  reduction${entityName},
+} from "@/api/workflow";
+
+// 插入 BIZ_APPROVAL_REGISTRY 对象内：
+  /** ${businessName}业务：专用接口会同步 ${bizMainTable}.status */
+  ${bizMainTable}: {
+    approve: approve${entityName},
+    revoke: revoke${entityName},
+    terminate: terminate${entityName},
+    transfer: transfer${entityName},
+    delegate: delegate${entityName},
+    addSign: addSign${entityName},
+    reduction: reduction${entityName},
+  },

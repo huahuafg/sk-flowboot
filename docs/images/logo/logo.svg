@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 主体深蓝徽章渐变 -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b69c4" />
+      <stop offset="50%" stop-color="#1e4b8f" />
+      <stop offset="100%" stop-color="#102852" />
+    </linearGradient>
+
+    <!-- 柔和左上顶光 -->
+    <radialGradient id="topGlow" cx="22%" cy="16%" r="74%">
+      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.36" />
+      <stop offset="55%" stop-color="#3b82f6" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#102852" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- 主流线渐变 -->
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+
+    <!-- 核心枢纽节点渐变 -->
+    <linearGradient id="hubGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#93c5fd" />
+    </linearGradient>
+
+    <!-- 徽章微光内描边 -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+      <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+    </linearGradient>
+  </defs>
+
+  <!-- 贴满画布的透明圆角徽章底板（留 8px 抗锯齿缓冲，零白边） -->
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#bgGrad)" />
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#topGlow)" />
+  <rect x="9" y="9" width="494" height="494" rx="115" fill="none" stroke="url(#borderGrad)" stroke-width="2" />
+
+  <!-- 主 S 形枢流轨道（居中极简，两端对称收口） -->
+  <path
+    d="M 352 148 L 222 148 C 166 148, 134 176, 134 208 C 134 240, 166 256, 256 256 C 346 256, 378 272, 378 304 C 378 336, 346 364, 290 364 L 160 364"
+    fill="none"
+    stroke="url(#flowGrad)"
+    stroke-width="46"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- 右上起点节点 -->
+  <circle cx="356" cy="148" r="29" fill="#183f79" />
+  <circle cx="356" cy="148" r="19" fill="#60a5fa" />
+  <circle cx="356" cy="148" r="9" fill="#ffffff" />
+
+  <!-- 左下终点节点 -->
+  <circle cx="156" cy="364" r="29" fill="#183f79" />
+  <circle cx="156" cy="364" r="19" fill="#60a5fa" />
+  <circle cx="156" cy="364" r="9" fill="#ffffff" />
+
+  <!-- 正中央「枢纽」菱形核心节点 -->
+  <g transform="translate(256 256) rotate(45)">
+    <rect x="-40" y="-40" width="80" height="80" rx="20" fill="#15376a" />
+    <rect x="-27" y="-27" width="54" height="54" rx="13" fill="url(#hubGrad)" />
+  </g>
+</svg>

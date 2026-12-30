@@ -1,0 +1,359 @@
+/* ========== 1. 容器背景层 ========== */
+.app-container {
+  padding: 0;
+  background-color: var(--wf-bg-white);
+  min-height: 100%;
+  /* iOS / 现代质感：系统字体栈 + 字形平滑 */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  html.dark & {
+    background-color: var(--wf-bg-color);
+  }
+}
+
+.dialogForm {
+  max-width: 960px;
+  width: 100%;
+  margin: 12px auto;
+  padding: 0;
+  background: transparent;
+  border-top: 0;
+}
+
+/* ========== 2. 扁平分区（去内层卡片，外层壳已提供容器） ========== */
+.form-section {
+  position: relative;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 16px;
+  overflow: visible;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* ========== 3. 区块标题 ========== */
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--wf-text-primary);
+  letter-spacing: 0.3px;
+  padding: 0 0 8px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--wf-border-lighter);
+  display: flex;
+  align-items: center;
+}
+
+/* ========== 4. 表单项：不做自定义，保持与绑定表单组件一致的系统默认样式 ========== */
+:deep(.el-form-item__label) {
+  font-weight: 400;
+  color: var(--wf-text-primary);
+}
+
+/* ========== 5. 监听器表格：与系统表格一致的朴素样式 ========== */
+:deep(.el-table) {
+  font-size: 14px;
+}
+
+/* ========== 6. 增加行按钮：普通小按钮 ========== */
+.add-row-btn {
+  margin-top: 8px;
+}
+
+/* ========== 旧样式兼容覆盖 ========== */
+:deep(.Tabs) {
+  margin-top: -20px;
+  box-shadow: none;
+  border-bottom: 0;
+  .el-tabs__content {
+    display: none;
+  }
+  .el-tabs__item.is-active {
+    margin-left: 0;
+    border-top: 1px solid var(--el-border-color);
+    margin-top: 0;
+  }
+}
+
+:deep(.listenerItem) {
+  margin-bottom: 0;
+
+  .el-form-item__label {
+    float: none;
+    display: inline-block;
+    text-align: left;
+  }
+  .el-form-item__content {
+    margin-left: 0 !important;
+  }
+  .el-table .el-form-item {
+    margin-bottom: 0;
+  }
+}
+
+/* 表单项警示提示样式（amber 级，非错误红） */
+:deep(.el-form-item) {
+  .radio-card-warning {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: var(--wf-warning-lighter);
+    border-radius: var(--wf-radius-sm);
+    font-size: 12px;
+    color: var(--wf-warning);
+    line-height: 1.5;
+    width: 100%;
+  }
+}
+
+/* 开关 / 字段旁的轻提示 */
+.form-tip {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--wf-text-secondary);
+  line-height: 1.5;
+}
+
+/* ========== 8. 暗黑模式增强 ========== */
+:global(html.dark) {
+  .app-container {
+    background-color: var(--wf-bg-color) !important;
+    background-image: none;
+  }
+}
+
+:global(html.dark) .form-section {
+  background: transparent;
+}
+
+/* ========== 9. 滚动条美化 ========== */
+.app-container {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(144, 147, 153, 0.3);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background: rgba(144, 147, 153, 0.5);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(144, 147, 153, 0.7);
+    width: 8px;
+  }
+}
+
+/* ========== 响应式适配：平板端 (<= 1024px) ========== */
+@media (max-width: 1024px) {
+  .dialogForm {
+    margin: 12px auto;
+  }
+
+  .form-section {
+    margin-bottom: 24px;
+  }
+}
+
+/* ========== 响应式适配：手机端 (<= 768px) ========== */
+@media (max-width: 768px) {
+  .dialogForm {
+    margin: 8px 4px;
+  }
+
+  .app-container {
+    overflow-x: hidden;
+  }
+
+  .form-section {
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  :deep(.dialogForm .el-form-item__label),
+  :deep(.el-form-item__label) {
+    /* 手机端右对齐，仅收窄宽度 */
+    width: 90px !important;
+    min-width: 90px !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    justify-content: flex-end;
+  }
+
+  /* 手机端错误提示间距 */
+  ::deep(.el-form-item__error) {
+    padding-top: 10px;
+    padding-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  :deep(.el-form-item) {
+    margin-bottom: 18px;
+  }
+
+  :deep(.el-input__inner),
+  :deep(.el-textarea__inner) {
+    font-size: 13px !important;
+  }
+
+  /* 确保表单项内容区不限制宽度 */
+  :deep(.el-form-item__content) {
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  :deep(.el-form-item) {
+    .radio-card-warning {
+      margin-top: 4px;
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .radio-card-warning--mobile {
+      background: var(--wf-primary-lighter);
+      border-color: rgba(64, 158, 255, 0.3);
+      color: var(--wf-primary);
+    }
+  }
+
+  /* 监听器表格横向滚动 */
+  :deep(.listenerItem) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(144, 147, 153, 0.3);
+      border-radius: 2px;
+    }
+  }
+
+  :deep(.el-table) {
+    /* 手机端去掉固定最小宽度，让表格自适应容器 */
+    min-width: unset !important;
+
+    .el-table__header-wrapper th {
+      font-size: 12px;
+    }
+
+    /* 类型列：手机端紧凑 */
+    .el-table__header-wrapper th:first-child,
+    td:first-child {
+      min-width: 60px !important;
+      width: 60px !important;
+
+      .cell {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+      }
+
+      .el-select,
+      .el-select .el-input {
+        width: 100% !important;
+      }
+    }
+
+    /* 操作列确保可见 */
+    .el-table__header-wrapper th:last-child:not(:first-child),
+    td:last-child:not(:first-child) {
+      min-width: 45px !important;
+      width: 45px !important;
+      padding: 0 !important;
+
+      .cell {
+        padding: 2px !important;
+      }
+    }
+
+    /* 监听器列自适应占满剩余空间 */
+    .el-table__header-wrapper th:nth-child(2),
+    td:nth-child(2) {
+      min-width: 100px;
+      width: auto;
+    }
+  }
+
+  .add-row-btn {
+    height: 34px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+}
+
+/* ========== 响应式适配：超小屏 (<= 480px) ========== */
+@media (max-width: 480px) {
+  .dialogForm {
+    margin: 4px 2px;
+  }
+
+  .form-section {
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  :deep(.dialogForm .el-form-item__label),
+  :deep(.el-form-item__label) {
+    /* 超小屏右对齐 */
+    width: 80px !important;
+    min-width: 80px !important;
+    font-size: 12px;
+    text-align: right;
+    justify-content: flex-end;
+  }
+
+  /* 超小屏错误提示间距 */
+  ::deep(.el-form-item__error) {
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+
+  :deep(.el-form-item) {
+    margin-bottom: 12px;
+  }
+
+  :deep(.el-input__inner),
+  :deep(.el-textarea__inner) {
+    font-size: 12px !important;
+  }
+
+  :deep(.el-table) {
+    min-width: 450px;
+    font-size: 12px;
+
+    th,
+    td {
+      padding: 4px 0 !important;
+    }
+  }
+
+  .add-row-btn {
+    height: 30px;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,83 @@
+package ${packageName}.flowengine.model.entity;
+
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.sk.boot.common.base.BaseEntity;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+#if(${hasLocalDateTime})
+import java.time.LocalDateTime;
+#end
+#if(${hasBigDecimal})
+import java.math.BigDecimal;
+#end
+#if(${hasLocalDate})
+import java.time.LocalDate;
+#end
+
+/**
+ * ${businessName}业务实体
+ *
+ * <p>与 warm-flow 流程实例通过 flowInstanceId 关联。
+ * 发起流程时创建记录（status=0 草稿），发起成功后更新为 status=1 审批中，
+ * 审批通过/驳回/撤销/终止时由 AbstractBizFlowService 回写 status。
+ *
+ * @author ${author}
+ * @since ${date}
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("${tableName}")
+public class ${entityName} extends BaseEntity {
+
+    /** 流程实例ID（发起后回写） */
+    private Long flowInstanceId;
+
+    /** 申请人（用户名） */
+    private String applicant;
+
+    /** 申请人姓名 */
+    private String applicantName;
+
+    /** 部门ID */
+    private Long deptId;
+
+    /** 部门名称 */
+    private String deptName;
+
+#foreach($fieldConfig in ${fieldConfigs})
+    #if(!$fieldConfig.fieldName.equals("id") && !$fieldConfig.fieldName.equals("createTime") && !$fieldConfig.fieldName.equals("updateTime") && !$fieldConfig.fieldName.equals("flowInstanceId") && !$fieldConfig.fieldName.equals("applicant") && !$fieldConfig.fieldName.equals("applicantName") && !$fieldConfig.fieldName.equals("deptId") && !$fieldConfig.fieldName.equals("deptName") && !$fieldConfig.fieldName.equals("status") && !$fieldConfig.fieldName.equals("resultMessage") && !$fieldConfig.fieldName.equals("createBy") && !$fieldConfig.fieldName.equals("updateBy") && !$fieldConfig.fieldName.equals("isDeleted"))
+        #if("$!fieldConfig.fieldComment" != "")
+    /**
+     * ${fieldConfig.fieldComment}
+     */
+        #end
+    private ${fieldConfig.fieldType} ${fieldConfig.fieldName};
+    #end
+#end
+
+    /** 业务状态(0草稿 1审批中 2已通过 3已驳回 4已撤销 5已终止) */
+    private Integer status;
+
+    /** 审批结果意见 */
+    private String resultMessage;
+
+    /** 下一步处理人（逗号分隔，如 "user:1,user:2"，不持久化到数据库） */
+    @TableField(exist = false)
+    private String nextHandler;
+
+    /** 创建人 */
+    @TableField(fill = FieldFill.INSERT)
+    private String createBy;
+
+    /** 更新人 */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private String updateBy;
+
+    /** 删除标志 */
+    @TableLogic
+    private String isDeleted;
+}

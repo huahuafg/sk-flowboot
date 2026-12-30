@@ -1,0 +1,60 @@
+package ${packageName}.flowengine.controller;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sk.boot.common.result.Result;
+import ${packageName}.flowengine.model.entity.${entityName};
+import ${packageName}.flowengine.service.AbstractBizFlowService;
+import ${packageName}.flowengine.service.FlowEngineService;
+import ${packageName}.flowengine.service.${entityName}Service;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * ${businessName}业务接口（流程引擎集成）
+ *
+ * <p>审批、查询、草稿、发起等通用端点全部继承自 {@link AbstractBizFlowController}，
+ * 本类仅提供业务 Service 引用与"我的${businessName}"分页查询。
+ *
+ * @author ${author}
+ * @since ${date}
+ */
+@Tag(name = "${businessName}申请")
+@RestController
+@RequestMapping("/api/v1/${entityKebab}")
+@RequiredArgsConstructor
+public class ${entityName}Controller extends AbstractBizFlowController<${entityName}> {
+
+    private final ${entityName}Service ${entityLowerCamel}Service;
+    private final FlowEngineService flowEngineService;
+
+    @Override
+    protected AbstractBizFlowService<${entityName}> getBizService() {
+        return ${entityLowerCamel}Service;
+    }
+
+    @Override
+    protected FlowEngineService getFlowEngineService() {
+        return flowEngineService;
+    }
+
+    @Override
+    protected ${entityName} doSaveDraft(${entityName} request) {
+        return ${entityLowerCamel}Service.saveDraft(request);
+    }
+
+    @Override
+    protected ${entityName} doStartFlow(${entityName} request) {
+        return ${entityLowerCamel}Service.startFlow(request);
+    }
+
+    @GetMapping("/my-list")
+    public Result<Page<${entityName}>> myList(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        return Result.success(${entityLowerCamel}Service.pageMyList(pageNum, pageSize));
+    }
+}

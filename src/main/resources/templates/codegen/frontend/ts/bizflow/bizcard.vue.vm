@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { useFieldPerm } from "@/hooks/useFieldPerm";
+
+/**
+ * ${businessName}业务卡片组件
+ *
+ * props 约定（与 bizCardRegistry 中保持一致）：
+ *   bizData: 业务数据（由 fetchByInstanceId 返回）
+ *   fieldPermissions: 字段权限 Map（来自流程设计器「字段权限」Tab 配置）
+ *   isFlowFinal: 流程是否处于终态（终态下所有字段一律不可编辑）
+ */
+const props = defineProps<{
+  bizData: any;
+  fieldPermissions: Record<string, "readonly" | "edit" | "hidden">;
+  isFlowFinal: boolean;
+  bizStatusMap?: Record<number | string, { label: string; type: string }>;
+}>();
+
+/* ---------- 字段权限辅助（公共钩子） ---------- */
+/**
+ * 表单字段 → 表驱动字段权限 key（表.列）。
+ * 通用流程引擎的字段权限配置以「表.列」为 key（fp_+表.列 存入节点 ext），
+ * 各业务表单需把自己的字段映射到对应表列，才能命中设计器「字段权限」Tab 的配置。
+ */
+const FIELD_KEY: Record<string, string> = {
+#foreach($fieldConfig in $fieldConfigs)
+  #if($fieldConfig.isShowInForm == 1 && !$fieldConfig.fieldName.equals("id") && !$fieldConfig.fieldName.equals("createTime") && !$fieldConfig.fieldName.equals("updateTime") && !$fieldConfig.fieldName.equals("flowInstanceId") && !$fieldConfig.fieldName.equals("applicant") && !$fieldConfig.fieldName.equals("applicantName") && !$fieldConfig.fieldName.equals("deptId") && !$fieldConfig.fieldName.equals("deptName") && !$fieldConfig.fieldName.equals("status") && !$fieldConfig.fieldName.equals("resultMessage"))
+  ${fieldConfig.fieldName}: "${bizMainTable}.${fieldConfig.columnName}",
+  #end
+#end
+};
+
+const { getPermission, isHidden, isEditable } = useFieldPerm(
+  computed(() => props.fieldPermissions),
+  computed(() => props.isFlowFinal)
+);
+
+const defaultBizStatusMap: Record<number, { label: string; type: string }> = {
+  0: { label: "草稿", type: "info" },
+  1: { label: "审批中", type: "warning" },
+  2: { label: "已通过", type: "success" },
+  3: { label: "已驳回", type: "danger" },
+  4: { label: "已撤销", type: "info" },
+  5: { label: "已终止", type: "danger" },
+};
+
+const bizStatusInfo = computed(() => {
+  const map = props.bizStatusMap || defaultBizStatusMap;
+  const s = props.bizData?.status;
+  return map[s] || { label: "未知", type: "info" };
+});
+</script>
+
+<template>
+  <el-form :model="bizData" label-width="90px" class="flow-form">
+    <el-row :gutter="24">
+      <el-col :span="12">
+        <el-form-item v-if="!isHidden(FIELD_KEY.applicantName)" label="申请人">
+          <el-input
+            :model-value="bizData.applicantName || bizData.applicant || '-'"
+            :disabled="!isEditable(FIELD_KEY.applicantName)"
+          />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item v-if="!isHidden(FIELD_KEY.deptName)" label="部门">
+          <el-input :model-value="bizData.deptName" :disabled="!isEditable(FIELD_KEY.deptName)" />
+        </el-form-item>
+      </el-col>
+#foreach($fieldConfig in $fieldConfigs)
+  #if($fieldConfig.isShowInForm == 1 && !$fieldConfig.fieldName.equals("id") && !$fieldConfig.fieldName.equals("createTime") && !$fieldConfig.fieldName.equals("updateTime") && !$fieldConfig.fieldName.equals("flowInstanceId") && !$fieldConfig.fieldName.equals("applicant") && !$fieldConfig.fieldName.equals("applicantName") && !$fieldConfig.fieldName.equals("deptId") && !$fieldConfig.fieldName.equals("deptName") && !$fieldConfig.fieldName.equals("status") && !$fieldConfig.fieldName.equals("resultMessage"))
+      <el-col :span="12">
+        <el-form-item v-if="!isHidden(FIELD_KEY.$fieldConfig.fieldName)" label="$fieldConfig.fieldComment">
+          <el-input
+            :model-value="bizData.$fieldConfig.fieldName"
+            :disabled="!isEditable(FIELD_KEY.$fieldConfig.fieldName)"
+          />
+        </el-form-item>
+      </el-col>
+  #end
+#end
+      <el-col :span="24">
+        <el-form-item label="单据状态">
+          <el-tag :type="(bizStatusInfo as any).type" size="small">{{ bizStatusInfo.label }}</el-tag>
+        </el-form-item>
+      </el-col>
+    </el-row>
+  </el-form>
+</template>
+
+<style scoped lang="scss">
+.flow-form {
+  :deep(.el-input__wrapper.is-disabled) {
+    background-color: transparent;
+    box-shadow: 0 0 0 1px transparent inset;
+  }
+  :deep(.el-input.is-disabled .el-input__inner) {
+    color: var(--el-text-color-regular);
+  }
+}
+</style>

@@ -1,0 +1,79 @@
+/**
+ * 表格操作列按钮全局样式 —— 文字按钮（Ant Design Pro 风格）
+ *
+ * 设计思路：
+ * - 行内操作是记录级低频动作，用安静的文字按钮，避免每行大色块与数据抢视觉
+ * - 颜色跟随 Element Plus 主题变量（--el-color-xxx），主题变化自动跟随
+ * - 危险操作（删除）保留红色文字，语义清晰
+ *
+ * 用法：在 el-table-column(label="操作") 的 el-button 上添加 class="ta-btn"
+ *        type 保留（primary/danger...），文字颜色由 type 决定
+ *
+ * 示例：
+ *   <el-button type="primary" size="small" class="ta-btn" @click="handleEdit">编辑</el-button>
+ *   <el-button type="danger" size="small" class="ta-btn" @click="handleDelete">删除</el-button>
+ */
+
+.el-table {
+  // 固定在右侧的列（操作列）：与左侧内容列之间补一条竖线
+  // （Element Plus 的固定列分隔线依赖横向滚动阴影，表格不滚动时不可见，需显式补齐；
+  //   颜色与表格边框色一致，避免与 border 模式的网格线叠加后显得更粗）
+  th.el-table-fixed-column--right,
+  td.el-table-fixed-column--right {
+    border-left: 1px solid var(--el-table-border-color, #f0f2f5);
+  }
+
+  .el-button.ta-btn {
+    // 文字按钮：无背景无边框，紧凑内边距（padding 同时承担按钮间距）
+    padding: 4px 9px;
+    font-size: var(--el-font-size-base);
+    height: auto;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    transition: all 0.15s ease;
+
+    // 覆盖 el-button 相邻默认 margin-left(12px)
+    margin-left: 0;
+    margin-right: 0;
+
+    // 文字颜色：跟随主题变量（有 type 用 type 色，无 type 用主题色）
+    &.el-button--primary,
+    &:not([class*="el-button--"]) {
+      color: var(--el-color-primary);
+    }
+    &.el-button--success {
+      color: var(--el-color-success);
+    }
+    &.el-button--warning {
+      color: var(--el-color-warning);
+    }
+    &.el-button--danger {
+      color: var(--el-color-danger);
+    }
+    &.el-button--info {
+      color: var(--el-color-info);
+    }
+
+    // 悬停：同色系浅底色块（EP light-9 色阶，随主题联动），无位移、安静
+    &:hover,
+    &:focus {
+      background: var(--el-color-primary-light-9);
+      &.el-button--success {
+        background: var(--el-color-success-light-9);
+      }
+      &.el-button--warning {
+        background: var(--el-color-warning-light-9);
+      }
+      &.el-button--danger {
+        background: var(--el-color-danger-light-9);
+      }
+      &.el-button--info {
+        background: var(--el-color-info-light-9);
+      }
+      &:not([class*="el-button--"]) {
+        background: var(--el-color-primary-light-9);
+      }
+    }
+  }
+}

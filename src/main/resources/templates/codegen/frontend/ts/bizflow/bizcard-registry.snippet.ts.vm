@@ -1,0 +1,32 @@
+/**
+ * ${businessName}业务卡片注册片段
+ *
+ * 【使用方法】
+ * 1. 创建前端卡片组件：views/workflow/detail/components/${entityName}BizCard.vue
+ * 2. 在 api/workflow/index.ts 中追加 get${entityName}ByInstanceId（见 api 片段）
+ * 3. 复制以下 import 与注册项到 ui/src/views/workflow/detail/bizCardRegistry.ts，
+ *    然后删除前导注释行。
+ */
+
+import { get${entityName}ByInstanceId } from "@/api/workflow";
+import ${entityName}BizCard from "./components/${entityName}BizCard.vue";
+
+// 插入 BIZ_CARD_REGISTRY 对象内：
+  /** ${businessName}业务（主表 ${bizMainTable}） */
+  ${bizMainTable}: {
+    mainTable: "${bizMainTable}",
+    title: "${cardTitle}",
+    fetchByInstanceId: get${entityName}ByInstanceId,
+    component: ${entityName}BizCard,
+    startFormKind: "${entityLowerCamel}",
+    startRedirect: "/workflow/${entityKebab}",
+    previewVariables: (info) => ({}),
+    bizStatusMap: {
+      0: { label: "草稿", type: "info" },
+      1: { label: "审批中", type: "warning" },
+      2: { label: "已通过", type: "success" },
+      3: { label: "已驳回", type: "danger" },
+      4: { label: "已撤销", type: "info" },
+      5: { label: "已终止", type: "danger" },
+    },
+  },

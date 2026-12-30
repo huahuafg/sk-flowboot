@@ -1,0 +1,36 @@
+# Created by .ignore support plugin (hsz.mobi)
+### Example sysUserDetails template template
+### Example sysUserDetails template
+
+# IntelliJ project files
+.idea
+*.iml
+out
+gen
+target
+*.log
+logs
+.history
+
+
+docker/*/data/
+docker/minio/config
+docker/xxljob/logs
+application-youlai.yml
+
+# Local runtime uploads & AI IDE tool caches
+uploads/
+.codegraph/
+.qoder/
+.trae/
+.tmp_exec/
+vibe_images/
+.env.local
+**/application-local.yml
+ui/node_modules/
+ui/dist/
+
+# Local-only documentation (keep locally, never push to GitHub)
+docs/*.md
+开源交接说明.md
+AGENTS.MD

@@ -1,0 +1,218 @@
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
+import { listMy${entityName}s, resolveFlowByMainTable } from "@/api/workflow";
+
+const router = useRouter();
+const loading = ref(false);
+const list = ref<any[]>([]);
+const total = ref(0);
+const pageNum = ref(1);
+const pageSize = ref(10);
+
+/** 流程编码（按主表 ${bizMainTable} 绑定动态解析） */
+const flowCode = ref("");
+
+/** 业务状态映射 */
+const statusOptions = [
+  { value: 0, label: "草稿", type: "info" },
+  { value: 1, label: "审批中", type: "warning" },
+  { value: 2, label: "已通过", type: "success" },
+  { value: 3, label: "已驳回", type: "danger" },
+  { value: 4, label: "已撤销", type: "info" },
+  { value: 5, label: "已终止", type: "danger" },
+];
+
+function getStatusInfo(status: number) {
+  return statusOptions.find((s) => s.value === status) || { label: "未知", type: "info" };
+}
+
+function fmtTime(t: any): string {
+  if (!t) return "-";
+  try {
+    const d = new Date(t);
+    if (isNaN(d.getTime())) return String(t);
+    const pad = (n: number) => (n < 10 ? "0" + n : String(n));
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  } catch {
+    return String(t);
+  }
+}
+
+onMounted(async () => {
+  await loadData();
+  resolveFlowCode();
+});
+
+/** 按主表绑定解析流程编码 */
+async function resolveFlowCode() {
+  try {
+    const code = (await resolveFlowByMainTable("${bizMainTable}")) as any;
+    if (code) flowCode.value = String(code);
+  } catch {
+    // 解析失败时发起操作会给出明确提示
+  }
+}
+
+async function loadData() {
+  loading.value = true;
+  try {
+    const res = await listMy${entityName}s(pageNum.value, pageSize.value);
+    const data = res as any;
+    if (data?.records) {
+      list.value = data.records;
+      total.value = data.total || 0;
+    } else if (Array.isArray(data)) {
+      list.value = data;
+      total.value = data.length;
+    } else {
+      list.value = [];
+      total.value = 0;
+    }
+  } catch {
+    ElMessage.error("加载${businessName}列表失败");
+  } finally {
+    loading.value = false;
+  }
+}
+
+function handlePageChange(page: number) {
+  pageNum.value = page;
+  loadData();
+}
+
+function handleSizeChange(size: number) {
+  pageSize.value = size;
+  pageNum.value = 1;
+  loadData();
+}
+
+/** 查看流程详情 */
+function handleView(row: any) {
+  if (row.flowInstanceId) {
+    router.push(`/workflow/detail/${String(row.flowInstanceId)}`);
+  } else {
+    ElMessage.info("该${businessName}尚未发起流程");
+  }
+}
+
+/** 编辑/发起流程 */
+function handleStartFlow(row: any) {
+  if (!flowCode.value) {
+    ElMessage.warning("未能自动定位流程，请联系管理员检查流程与业务表的绑定配置");
+    return;
+  }
+  router.push({ path: "/workflow/start", query: { flowCode: flowCode.value, ${entityLowerCamel}Id: String(row.id) } });
+}
+
+/** 新建 */
+function handleNew() {
+  if (!flowCode.value) {
+    ElMessage.warning("未能自动定位流程，请联系管理员检查流程与业务表的绑定配置");
+    return;
+  }
+  router.push({ path: "/workflow/start", query: { flowCode: flowCode.value } });
+}
+</script>
+
+<template>
+  <div class="page-container">
+    <el-card shadow="never">
+      <template #header>
+        <div class="card-header">
+          <span class="card-header__title">我的${businessName}</span>
+          <el-button type="primary" @click="handleNew">
+            <el-icon><Plus /></el-icon> 新建${businessName}
+          </el-button>
+        </div>
+      </template>
+
+      <el-table v-loading="loading" :data="list" border style="width: 100%">
+        <el-table-column prop="id" label="单号" width="80" />
+        <el-table-column label="申请人" width="140">
+          <template #default="{ row }">
+            {{ row.applicantName || row.applicant || "-" }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="deptName" label="部门" width="120" show-overflow-tooltip />
+#foreach($fieldConfig in $fieldConfigs)
+  #if($fieldConfig.isShowInList == 1)
+        <el-table-column prop="$fieldConfig.fieldName" label="$fieldConfig.fieldComment" min-width="120" show-overflow-tooltip />
+  #end
+#end
+        <el-table-column label="状态" width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="(getStatusInfo(row.status) as any).type" size="small">
+              {{ getStatusInfo(row.status).label }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="创建时间" width="170">
+          <template #default="{ row }">
+            {{ fmtTime(row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              v-if="row.flowInstanceId"
+              type="primary"
+              size="small"
+              class="ta-btn"
+              @click="handleView(row)"
+            >
+              查看流程
+            </el-button>
+            <el-button
+              v-else
+              type="success"
+              size="small"
+              class="ta-btn"
+              @click="handleStartFlow(row)"
+            >
+              编辑
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="pagination-wrapper">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50]"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handlePageChange"
+        />
+      </div>
+    </el-card>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.page-container {
+  height: 100%;
+  padding: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  margin-bottom: 10px;
+}
+</style>
